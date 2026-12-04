@@ -1,6 +1,6 @@
-package cc.vsync.pokedata.pokemon.type;
+package cc.vsync.pokebyte.pokemon.type;
 
-import cc.vsync.pokedata.pokemon.Pokemon;
+import cc.vsync.pokebyte.pokemon.Pokemon;
 
 public class Water extends Pokemon {
 	Water() {

@@ -1,4 +1,4 @@
-package cc.vsync.pokedata;
+package cc.vsync.pokebyte;
 
 public class FileHelper {
 	public static void getResourceData(String file) {}

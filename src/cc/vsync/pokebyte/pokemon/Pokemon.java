@@ -1,4 +1,4 @@
-package cc.vsync.pokedata.pokemon;
+package cc.vsync.pokebyte.pokemon;
 
 public abstract class Pokemon {
 	public Pokemon() {
