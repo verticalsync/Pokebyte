@@ -2,7 +2,8 @@ package cc.vsync.pokebyte.pokemon;
 
 public abstract class Pokemon {
 	private final String name;
-	private final int maxHealth;
+	private String nickname = "";
+	private int maxHealth;
 	private int attackPower;
 	private final String evolution;
 	private final int evolutionLevel;
@@ -22,6 +23,8 @@ public abstract class Pokemon {
 		return attackPower + moveDamage;
 	}
 
+	public abstract Pokemon createNew();
+
 	public abstract void attack(Pokemon target, int moveDamage);
 
 	public void takeDamage(int amount) {
@@ -39,6 +42,18 @@ public abstract class Pokemon {
 	public void levelUp() {
 		level++;
 		attackPower += 2;
+		maxHealth += 4;
+		health += 4;
+	}
+
+	public Pokemon evolve(Pokemon species) {
+		if (!canEvolve() || !evolution.equals(species.name)) {
+			return this;
+		}
+		Pokemon evolved = species.createNew();
+		evolved.nickname = nickname;
+		evolved.level = level;
+		return evolved;
 	}
 
 	public boolean canEvolve() {
@@ -46,7 +61,15 @@ public abstract class Pokemon {
 	}
 
 	public String getDescription() {
-		return String.format("%s (Lv. %d) | HP %d/%d | Attack %d", name, level, health, maxHealth, attackPower);
+		return String.format("%s (Lv. %d) | HP %d/%d | Attack %d", getDisplayName(), level, health, maxHealth, attackPower);
+	}
+
+	public void setNickname(String nickname) {
+		this.nickname = nickname;
+	}
+
+	public String getDisplayName() {
+		return nickname.isEmpty() ? name : nickname + " (" + name + ")";
 	}
 
 	public String getName() {

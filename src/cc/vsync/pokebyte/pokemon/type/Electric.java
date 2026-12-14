@@ -8,6 +8,11 @@ public class Electric extends Pokemon {
 	}
 
 	@Override
+	public Pokemon createNew() {
+		return new Electric(getName(), getMaxHealth(), getAttackPower(), getEvolution(), getEvolutionLevel());
+	}
+
+	@Override
 	public void attack(Pokemon target, int moveDamage) {
 		target.takeDamage(calculateDamage(moveDamage));
 	}

@@ -8,6 +8,11 @@ public class Water extends Pokemon {
 	}
 
 	@Override
+	public Pokemon createNew() {
+		return new Water(getName(), getMaxHealth(), getAttackPower(), getEvolution(), getEvolutionLevel());
+	}
+
+	@Override
 	public void attack(Pokemon target, int moveDamage) {
 		target.takeDamage(calculateDamage(moveDamage));
 	}
