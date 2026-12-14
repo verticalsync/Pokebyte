@@ -3,13 +3,12 @@ package cc.vsync.pokebyte.pokemon.type;
 import cc.vsync.pokebyte.pokemon.Pokemon;
 
 public class Grass extends Pokemon {
-	Grass() {
-		super();
+	public Grass(String name, int maxHealth, int attackPower, String evolution, int evolutionLevel) {
+		super(name, maxHealth, attackPower, evolution, evolutionLevel);
 	}
 
 	@Override
-	public void attack() {
-		// TODO Auto-generated method stub
-		
+	public void attack(Pokemon target, int moveDamage) {
+		target.takeDamage(calculateDamage(moveDamage));
 	}
 }

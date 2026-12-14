@@ -1,0 +1,12 @@
+Pichu,Electric,42,12,Pikachu,16
+Pikachu,Electric,115,42,Raichu,36
+Raichu,Electric,220,82,,0
+Squirtle,Water,52,9,Wartortle,16
+Wartortle,Water,135,39,Blastoise,36
+Blastoise,Water,250,79,,0
+Charmander,Fire,45,11,Charmeleon,16
+Charmeleon,Fire,120,41,Charizard,36
+Charizard,Fire,230,81,,0
+Bulbasaur,Grass,49,10,Ivysaur,16
+Ivysaur,Grass,130,40,Venusaur,36
+Venusaur,Grass,240,80,,0
