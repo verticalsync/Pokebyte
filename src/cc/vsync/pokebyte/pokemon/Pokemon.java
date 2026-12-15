@@ -25,7 +25,13 @@ public abstract class Pokemon {
 
 	public abstract Pokemon createNew();
 
-	public abstract void attack(Pokemon target, int moveDamage);
+	public abstract String getSpecialMove();
+
+	public abstract int getSpecialBonus(Pokemon target);
+
+	public void attack(Pokemon target, int moveDamage) {
+		target.takeDamage(calculateDamage(moveDamage));
+	}
 
 	public void takeDamage(int amount) {
 		health = Math.max(0, health - amount);

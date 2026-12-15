@@ -13,7 +13,18 @@ public class Water extends Pokemon {
 	}
 
 	@Override
-	public void attack(Pokemon target, int moveDamage) {
-		target.takeDamage(calculateDamage(moveDamage));
+	public String getSpecialMove() {
+		return "Water Gun";
+	}
+
+	@Override
+	public int getSpecialBonus(Pokemon target) {
+		if (target instanceof Fire) {
+			return 15;
+		}
+		if (target instanceof Grass) {
+			return 3;
+		}
+		return 10;
 	}
 }
