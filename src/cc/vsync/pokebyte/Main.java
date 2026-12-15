@@ -34,10 +34,8 @@ public class Main {
 		String[] actions = {"Battle", "Tournament", "Team", "Heal team", "Exit"};
 		int trophies = 0;
 		while (true) {
-			int choice = JOptionPane.showOptionDialog(null, team.get(0).getDescription()
-					+ "\nTeam size: " + team.size() + "    Trophies: " + trophies,
-					"Pokebyte", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
-					FileHelper.getResourceImage(team.get(0)), actions, null);
+			String status = team.get(0).getDescription() + "\nTeam size: " + team.size() + "    Trophies: " + trophies;
+			int choice = Utility.showOptions("Pokebyte", status, actions, team.get(0));
 			switch (choice) {
 			case 0:
 			case 1:
@@ -54,7 +52,7 @@ public class Main {
 				for (Pokemon pokemon : team) {
 					pokemon.heal();
 				}
-				JOptionPane.showMessageDialog(null, "Your team is back at full health.");
+				Utility.showMessage("Your team is back at full health.");
 				break;
 			default:
 				return;
@@ -68,12 +66,10 @@ public class Main {
 			options[i] = team.get(i).getDescription();
 		}
 		JComboBox<String> choices = new JComboBox<>(options);
-		JLabel preview = new JLabel(FileHelper.getResourceImage(team.get(0)), JLabel.CENTER);
-		choices.addActionListener(event -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
+		JLabel preview = Utility.createPokemonLabel("", team.get(0), JLabel.CENTER);
+		choices.addActionListener(_ -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
 		Object[] message = {preview, "Choose your active Pokémon", choices};
-		int choice = JOptionPane.showConfirmDialog(null, message, "Your team",
-				JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-		if (choice == JOptionPane.OK_OPTION) {
+		if (Utility.confirm("Your team", message)) {
 			Collections.swap(team, 0, choices.getSelectedIndex());
 		}
 	}
@@ -98,14 +94,10 @@ public class Main {
 		JPanel portraits = new JPanel(new GridLayout(1, 0, 12, 0));
 		for (Pokemon pokemon : starters) {
 			options.add(pokemon.getName());
-			JLabel portrait = new JLabel(pokemon.getName(), FileHelper.getResourceImage(pokemon), JLabel.CENTER);
-			portrait.setHorizontalTextPosition(JLabel.CENTER);
-			portrait.setVerticalTextPosition(JLabel.BOTTOM);
-			portraits.add(portrait);
+			portraits.add(Utility.createPokemonLabel(pokemon.getName(), pokemon, JLabel.CENTER));
 		}
 
-		int choice = JOptionPane.showOptionDialog(null, portraits, "Choose your starter",
-				JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, options.toArray(), null);
+		int choice = Utility.showOptions("Choose your starter", portraits, options.toArray());
 		if (choice == JOptionPane.CLOSED_OPTION) {
 			return null;
 		}

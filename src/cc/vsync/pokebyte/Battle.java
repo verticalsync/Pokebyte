@@ -10,7 +10,7 @@ import javax.swing.JOptionPane;
 import cc.vsync.pokebyte.pokemon.Pokemon;
 
 public class Battle {
-	private static final Random random = new Random();
+	private static Random random = new Random();
 
 	static Pokemon gainLevel(Pokemon pokemon, ArrayList<Pokemon> pokedex) {
 		pokemon.levelUp();
@@ -54,8 +54,7 @@ public class Battle {
 			} else if (tournament) {
 				result += "You won the tournament!\n";
 			}
-			JOptionPane.showMessageDialog(null, result + player.getDescription(), title,
-					JOptionPane.PLAIN_MESSAGE, FileHelper.getResourceImage(player));
+			Utility.showMessage(title, result + player.getDescription(), player);
 			if (!tournament) {
 				recruit(team, opponent);
 			}
@@ -69,9 +68,7 @@ public class Battle {
 				return;
 			}
 		}
-		int choice = JOptionPane.showConfirmDialog(null, "Invite " + opponent.getName() + " to your team?",
-				"Recruit", JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE, FileHelper.getResourceImage(opponent));
-		if (choice == JOptionPane.YES_OPTION) {
+		if (Utility.confirm("Recruit", "Invite " + opponent.getName() + " to your team?", opponent)) {
 			opponent.heal();
 			team.add(opponent);
 		}
@@ -86,14 +83,10 @@ public class Battle {
 			String heavy = "Heavy (" + player.calculateDamage(15) + ")";
 			String[] actions = potion ? new String[] {attack, heavy, "Heal", "Leave"}
 					: new String[] {attack, heavy, "Leave"};
-			JLabel rival = new JLabel(trainer + "  •  " + opponent.getDescription(),
-					FileHelper.getResourceImage(opponent), JLabel.RIGHT);
-			rival.setHorizontalTextPosition(JLabel.LEFT);
-			JLabel active = new JLabel("You  •  " + player.getDescription(),
-					FileHelper.getResourceImage(player), JLabel.LEFT);
+			JLabel rival = Utility.createPokemonLabel(trainer + "  •  " + opponent.getDescription(), opponent, JLabel.RIGHT);
+			JLabel active = Utility.createPokemonLabel("You  •  " + player.getDescription(), player, JLabel.LEFT);
 			Object[] status = {rival, active, log};
-			int choice = JOptionPane.showOptionDialog(null, status, title, JOptionPane.DEFAULT_OPTION,
-					JOptionPane.PLAIN_MESSAGE, null, actions, null);
+			int choice = Utility.showOptions(title, status, actions);
 			if (choice == JOptionPane.CLOSED_OPTION || choice == actions.length - 1) {
 				return false;
 			}
@@ -119,7 +112,7 @@ public class Battle {
 			}
 		}
 		if (!player.isAlive()) {
-			JOptionPane.showMessageDialog(null, trainer + " won! " + player.getDisplayName() + " fainted.");
+			Utility.showMessage(trainer + " won! " + player.getDisplayName() + " fainted.");
 		}
 		return player.isAlive();
 	}
