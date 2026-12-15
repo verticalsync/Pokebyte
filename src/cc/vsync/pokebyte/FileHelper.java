@@ -7,6 +7,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
+import javax.sound.sampled.LineEvent;
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.ImageIcon;
 
 import cc.vsync.pokebyte.pokemon.Pokemon;
@@ -66,7 +74,54 @@ public class FileHelper {
 		return new ImageIcon(scaled, pokemon.getName());
 	}
 
-	public static void getResourceSound(String file) {}
+	private static final ArrayList<String> sounds = new ArrayList<>();
+
+	public static void playSpecialSound(Pokemon pokemon) {
+		String type = pokemon.getClass().getSimpleName().toLowerCase(Locale.ROOT);
+		playSound(Files.exists(Paths.get("resources", "audio", type + ".wav")) ? type : "special");
+	}
+
+	public static synchronized void playSound(String name) {
+		sounds.add(name);
+		if (sounds.size() == 1) {
+			playNextSound();
+		}
+	}
+
+	public static synchronized void clearPendingSounds() {
+		while (sounds.size() > 1) {
+			sounds.remove(sounds.size() - 1);
+		}
+	}
+
+	private static synchronized void finishSound() {
+		sounds.remove(0);
+		playNextSound();
+	}
+
+	private static void playNextSound() {
+		while (!sounds.isEmpty()) {
+			Path file = Paths.get("resources", "audio", sounds.get(0) + ".wav");
+			Clip clip = null;
+			try (AudioInputStream audio = AudioSystem.getAudioInputStream(file.toFile())) {
+				clip = AudioSystem.getClip();
+				clip.open(audio);
+				clip.addLineListener(event -> {
+					if (event.getType() == LineEvent.Type.STOP) {
+						event.getLine().close();
+						finishSound();
+					}
+				});
+				clip.start();
+				return;
+			} catch (IOException | UnsupportedAudioFileException | LineUnavailableException | IllegalArgumentException e) {
+				if (clip != null) {
+					clip.close();
+				}
+				sounds.remove(0);
+			}
+		}
+	}
 	
 	public static void saveGame(ArrayList<Pokemon> team, int trophies) {
 		ArrayList<String> lines = new ArrayList<>();

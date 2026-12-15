@@ -48,6 +48,8 @@ public class Battle {
 			}
 
 			Pokemon winner = gainLevel(player, pokedex);
+			FileHelper.playSound(tournament && round == rounds ? "tournament" : "victory");
+			FileHelper.playSound(winner != player ? "evolution" : "levelup");
 			String result = lastTurn + "\nUzvara! ";
 			if (winner != player) {
 				result += player.getName() + " attīstījās par " + winner.getName() + "!\n";
@@ -77,13 +79,20 @@ public class Battle {
 		if (Utility.confirm("Komandas papildināšana", "Pievienot " + opponent.getName() + " savai komandai?", opponent)) {
 			opponent.heal();
 			team.add(opponent);
+			FileHelper.playSound("recruit");
 		}
 	}
 
 	private static String useMove(Pokemon attacker, Pokemon target, boolean special, int dodgeBonus) {
 		String move = special ? attacker.getSpecialMove() : "Uzbrukums";
 		if (special && random.nextInt(100) >= SPECIAL_ACCURACY) {
+			FileHelper.playSound("miss");
 			return move + " - Netrāpīja!";
+		}
+		if (special) {
+			FileHelper.playSpecialSound(attacker);
+		} else {
+			FileHelper.playSound("attack");
 		}
 		int bonus = special ? attacker.getSpecialBonus(target) : 5;
 		int healthBefore = target.getHealth();
@@ -150,12 +159,14 @@ public class Battle {
 			opponentHealth.setText(healthText(opponent));
 			playerHealth.setText(healthText(player));
 			int choice = Utility.showOptions(title, arena, actions);
+			FileHelper.clearPendingSounds();
 			if (choice == JOptionPane.CLOSED_OPTION || choice == actions.length - 1) {
 				return null;
 			}
 			opponentMessage.setText(" ");
 			if (choice == 2) {
 				if (player.dodge()) {
+					FileHelper.playSound("dodge");
 					dodgeBonus = 5;
 					playerMessage.setText("Izdevās izvairīties! Nākamajam uzbrukumam +5.");
 					continue;
@@ -168,6 +179,7 @@ public class Battle {
 				}
 				player.heal();
 				potion = false;
+				FileHelper.playSound("heal");
 				playerMessage.setText("Tu atjaunoji pokemona veselību.");
 			} else {
 				playerMessage.setText(useMove(player, opponent, choice == 1, dodgeBonus));
@@ -178,6 +190,7 @@ public class Battle {
 			}
 		}
 		if (!player.isAlive()) {
+			FileHelper.playSound("defeat");
 			Utility.showMessage(playerMessage.getText() + "\n" + trainer + ": " + opponentMessage.getText()
 					+ "\n" + trainer + " uzvarēja! " + player.getDisplayName() + " zaudēja samaņu.");
 			return null;

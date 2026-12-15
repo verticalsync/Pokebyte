@@ -54,6 +54,7 @@ public class Main {
 				chooseActive(team);
 				break;
 			case 3:
+				FileHelper.playSound("heal");
 				for (Pokemon pokemon : team) {
 					pokemon.heal();
 				}
