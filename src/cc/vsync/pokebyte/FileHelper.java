@@ -22,7 +22,7 @@ public class FileHelper {
 		try {
 			return Files.readAllLines(Paths.get("resources", "data", file));
 		} catch (IOException e) {
-			Utility.showError("Could not read " + file + ", " + e.getMessage());
+			Utility.showError("Neizdevās nolasīt failu " + file + ".");
 			return new ArrayList<>();
 		}
 	}
@@ -52,7 +52,7 @@ public class FileHelper {
 				pokedex.add(new Grass(name, health, attackPower, evolution, evolutionLevel));
 				break;
 			default:
-				Utility.showError("Unknown type: " + type);
+				Utility.showError("Nezināms pokemona tips: " + type);
 				return new ArrayList<>();
 			}
 		}
@@ -79,7 +79,7 @@ public class FileHelper {
 		try {
 			Files.write(saveFile, lines);
 		} catch (IOException e) {
-			Utility.showError("Could not save your progress. " + e.getMessage());
+			Utility.showError("Neizdevās saglabāt spēli failā save.txt.");
 		}
 	}
 

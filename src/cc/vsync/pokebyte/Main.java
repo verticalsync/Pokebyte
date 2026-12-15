@@ -8,11 +8,17 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.UIManager;
 
 import cc.vsync.pokebyte.pokemon.Pokemon;
 
 public class Main {
 	public static void main(String[] args) {
+		UIManager.put("OptionPane.yesButtonText", "Jā");
+		UIManager.put("OptionPane.noButtonText", "Nē");
+		UIManager.put("OptionPane.okButtonText", "Labi");
+		UIManager.put("OptionPane.cancelButtonText", "Atcelt");
+
 		ArrayList<Pokemon> pokedex = FileHelper.loadPokemon();
 		if (pokedex.isEmpty()) {
 			return;
@@ -22,7 +28,7 @@ public class Main {
 		ArrayList<Pokemon> starters = getStarters(pokedex);
 		int trophies = FileHelper.loadGame(team, pokedex);
 		if (trophies < 0) {
-			Utility.showError("Could not load save.txt");
+			Utility.showError("Neizdevās ielādēt failu save.txt.");
 			return;
 		}
 		if (team.isEmpty()) {
@@ -31,15 +37,15 @@ public class Main {
 			}
 			FileHelper.saveGame(team, trophies);
 		}
-		String[] actions = {"Battle", "Tournament", "Team", "Heal team", "New Game", "Exit"};
+		String[] actions = {"Cīņa", "Turnīrs", "Komanda", "Atdzīvināt komandu", "Jauna spēle", "Iziet"};
 		while (true) {
-			String status = team.get(0).getDescription() + "\nTeam size: " + team.size() + "    Trophies: " + trophies;
+			String status = team.get(0).getDescription() + "\nKomandas lielums: " + team.size() + "    Trofejas: " + trophies;
 			int choice = Utility.showOptions("Pokebyte", status, actions, team.get(0));
 			switch (choice) {
 			case 0:
 			case 1:
 				if (!team.get(0).isAlive()) {
-					Utility.showError("Heal your team or choose another Pokémon first.");
+					Utility.showError("Vispirms atdzīvini komandu vai izvēlies citu pokemonu.");
 				} else if (Battle.play(team, starters, pokedex, choice == 1) && choice == 1) {
 					trophies++;
 				}
@@ -51,10 +57,10 @@ public class Main {
 				for (Pokemon pokemon : team) {
 					pokemon.heal();
 				}
-				Utility.showMessage("Your team is back at full health.");
+				Utility.showMessage("Visi komandas pokemoni ir pilnībā atdzīvināti.");
 				break;
 			case 4:
-				if (!Utility.confirm("New Game", "Replace your team and reset your trophies?")
+				if (!Utility.confirm("Jauna spēle", "Sākt jaunu spēli? Tu zaudēsi tagadējo komandu un visas trofejas.")
 						|| !startGame(team, starters)) {
 					continue;
 				}
@@ -73,7 +79,7 @@ public class Main {
 			return false;
 		}
 		String nickname = JOptionPane.showInputDialog(null,
-				"Give " + starter.getName() + " a nickname (optional):", "Pokebyte", JOptionPane.QUESTION_MESSAGE);
+				"Izvēlies iesauku pokemonam " + starter.getName() + " (nav obligāti)", "Pokebyte", JOptionPane.QUESTION_MESSAGE);
 		if (nickname != null) {
 			starter.setNickname(nickname.trim());
 		}
@@ -90,8 +96,8 @@ public class Main {
 		JComboBox<String> choices = new JComboBox<>(options);
 		JLabel preview = Utility.createPokemonLabel("", team.get(0), JLabel.CENTER);
 		choices.addActionListener(_ -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
-		Object[] message = {preview, "Choose your active Pokémon", choices};
-		if (Utility.confirm("Your team", message)) {
+		Object[] message = {preview, "Izvēlies pokemonu cīņai", choices};
+		if (Utility.confirm("Tava komanda", message)) {
 			Collections.swap(team, 0, choices.getSelectedIndex());
 		}
 	}
@@ -119,7 +125,7 @@ public class Main {
 			portraits.add(Utility.createPokemonLabel(pokemon.getName(), pokemon, JLabel.CENTER));
 		}
 
-		int choice = Utility.showOptions("Choose your starter", portraits, options.toArray());
+		int choice = Utility.showOptions("Izvēlies savu pirmo pokemonu", portraits, options.toArray());
 		if (choice == JOptionPane.CLOSED_OPTION) {
 			return null;
 		}

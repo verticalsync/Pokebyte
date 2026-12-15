@@ -67,7 +67,7 @@ public abstract class Pokemon {
 	}
 
 	public String getDescription() {
-		return String.format("%s (Lv. %d) | HP %d/%d | Attack %d", getDisplayName(), level, health, maxHealth, attackPower);
+		return String.format("%s (%d. līmenis) | Dzīvības %d/%d | Uzbrukuma spēks %d", getDisplayName(), level, health, maxHealth, attackPower);
 	}
 
 	public String getNickname() {

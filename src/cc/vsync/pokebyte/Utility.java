@@ -22,7 +22,7 @@ public class Utility {
 	}
 
 	public static void showMessage(String message) {
-		JOptionPane.showMessageDialog(null, message);
+		JOptionPane.showMessageDialog(null, message, "Paziņojums", JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	public static void showMessage(String title, String message, Pokemon pokemon) {
@@ -51,13 +51,13 @@ public class Utility {
 	}
 
 	public static void showError(String message) {
-		JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.ERROR_MESSAGE);
+		JOptionPane.showMessageDialog(null, message, "Kļūda", JOptionPane.ERROR_MESSAGE);
 	}
 
 	public static String getRandomTrainerName() {
 		if (trainers.isEmpty()) {
 			trainers.addAll(FileHelper.getResourceData("trainers.txt"));
 		}
-		return trainers.isEmpty() ? "Trainer" : trainers.get(random.nextInt(trainers.size()));
+		return trainers.isEmpty() ? "Treneris" : trainers.get(random.nextInt(trainers.size()));
 	}
 }

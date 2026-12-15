@@ -36,24 +36,24 @@ public class Battle {
 			while (opponent.getLevel() < player.getLevel()) {
 				opponent = gainLevel(opponent, pokedex);
 			}
-			String title = tournament ? "Tournament   " + round + " / 3" : "Battle";
+			String title = tournament ? "Turnīrs   " + round + " / 3" : "Cīņa";
 			String lastTurn = fight(player, opponent, title);
 			if (lastTurn == null) {
 				return false;
 			}
 
 			Pokemon winner = gainLevel(player, pokedex);
-			String result = lastTurn + "\nVictory! ";
+			String result = lastTurn + "\nUzvara! ";
 			if (winner != player) {
-				result += player.getName() + " evolved into " + winner.getName() + "!\n";
+				result += player.getName() + " attīstījās par " + winner.getName() + "!\n";
 			}
 			player = winner;
 			team.set(0, player);
 			if (tournament && round < rounds) {
 				player.heal();
-				result += "Healed for the next round.\n";
+				result += "DzĪvība atjaunota nākamajai kārtai.\n";
 			} else if (tournament) {
-				result += "You won the tournament!\n";
+				result += "Tu uzvarēji turnīrā!\n";
 			}
 			Utility.showMessage(title, result + player.getDescription(), player);
 			if (!tournament) {
@@ -69,25 +69,25 @@ public class Battle {
 				return;
 			}
 		}
-		if (Utility.confirm("Recruit", "Invite " + opponent.getName() + " to your team?", opponent)) {
+		if (Utility.confirm("Komandas papildināšana", "Pievienot " + opponent.getName() + " savai komandai?", opponent)) {
 			opponent.heal();
 			team.add(opponent);
 		}
 	}
 
 	private static String useMove(Pokemon attacker, Pokemon target, boolean special) {
-		String move = special ? attacker.getSpecialMove() : "Attack";
-		String message = attacker.getDisplayName() + " used " + move;
+		String move = special ? attacker.getSpecialMove() : "parasto uzbrukumu";
+		String message = attacker.getDisplayName() + " izmantoja " + move;
 		if (special && random.nextInt(10) >= 7) {
-			return message + " and missed.";
+			return message + ", bet netrāpīja.";
 		}
 		int bonus = special ? attacker.getSpecialBonus(target) : 5;
 		attacker.attack(target, bonus);
-		message += " for " + attacker.calculateDamage(bonus) + " damage.";
+		message += ". Nodarītais kaitējums: " + attacker.calculateDamage(bonus) + ".";
 		if (bonus == 15) {
-			message += " Super effective!";
+			message += " Ļoti efektīvi!";
 		} else if (bonus == 3) {
-			message += " Not very effective.";
+			message += " Ne pārāk efektīvi.";
 		}
 		return message;
 	}
@@ -95,14 +95,14 @@ public class Battle {
 	private static String fight(Pokemon player, Pokemon opponent, String title) {
 		String trainer = Utility.getRandomTrainerName();
 		boolean potion = true;
-		String log = "Special moves have a 70% chance to hit. You have one full heal.";
-		String attack = "Attack (" + player.calculateDamage(5) + ")";
+		String log = "";
+		String attack = "Uzbrukums (" + player.calculateDamage(5) + ")";
 		String special = player.getSpecialMove() + " (" + player.calculateDamage(player.getSpecialBonus(opponent)) + ")";
 		while (player.isAlive() && opponent.isAlive()) {
-			String[] actions = potion ? new String[] {attack, special, "Heal", "Leave"}
-					: new String[] {attack, special, "Leave"};
-			JLabel rival = Utility.createPokemonLabel(trainer + "  •  " + opponent.getDescription(), opponent, JLabel.RIGHT);
-			JLabel active = Utility.createPokemonLabel("You  •  " + player.getDescription(), player, JLabel.LEFT);
+			String[] actions = potion ? new String[] {attack, special, "Dziedēt", "Pamest cīņu"}
+					: new String[] {attack, special, "Pamest cīņu"};
+			JLabel rival = Utility.createPokemonLabel(trainer + "  -  " + opponent.getDescription(), opponent, JLabel.RIGHT);
+			JLabel active = Utility.createPokemonLabel("Tu  -  " + player.getDescription(), player, JLabel.LEFT);
 			Object[] status = {rival, active, log};
 			int choice = Utility.showOptions(title, status, actions);
 			if (choice == JOptionPane.CLOSED_OPTION || choice == actions.length - 1) {
@@ -110,21 +110,21 @@ public class Battle {
 			}
 			if (choice == 2) {
 				if (player.getHealth() == player.getMaxHealth()) {
-					log = "You're already at full health.";
+					log = "Dzīvība jau ir pilnībā atjaunota.";
 					continue;
 				}
 				player.heal();
 				potion = false;
-				log = "You healed.";
+				log = "Tu atjaunoji pokemona veselību.";
 			} else {
-				log = "You: " + useMove(player, opponent, choice == 1);
+				log = "Tu: " + useMove(player, opponent, choice == 1);
 			}
 			if (opponent.isAlive()) {
 				log += "\n" + trainer + ": " + useMove(opponent, player, random.nextBoolean());
 			}
 		}
 		if (!player.isAlive()) {
-			Utility.showMessage(log + "\n" + trainer + " won! " + player.getDisplayName() + " fainted.");
+			Utility.showMessage(log + "\n" + trainer + " uzvarēja! " + player.getDisplayName() + " zaudēja samaņu.");
 			return null;
 		}
 		return log;
