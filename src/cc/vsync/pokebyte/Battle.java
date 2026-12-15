@@ -1,6 +1,8 @@
 package cc.vsync.pokebyte;
 
 import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
@@ -94,18 +96,40 @@ public class Battle {
 		return message;
 	}
 
+	private static JPanel createFighterPanel(String trainer, Pokemon pokemon, JLabel health, int alignment) {
+		JLabel name = new JLabel(pokemon.getDisplayName(), alignment);
+		name.putClientProperty("html.disable", true);
+		name.setFont(name.getFont().deriveFont(Font.BOLD, 16f));
+		health.setHorizontalAlignment(alignment);
+
+		JPanel stats = new JPanel(new GridLayout(5, 1, 0, 2));
+		stats.add(new JLabel(trainer, alignment));
+		stats.add(name);
+		stats.add(new JLabel("Līmenis: " + pokemon.getLevel(), alignment));
+		stats.add(health);
+		stats.add(new JLabel("Uzbrukuma spēks: " + pokemon.getAttackPower(), alignment));
+
+		JPanel panel = new JPanel(new BorderLayout(20, 0));
+		String side = alignment == JLabel.RIGHT ? BorderLayout.EAST : BorderLayout.WEST;
+		panel.add(Utility.createPokemonLabel("", pokemon, alignment), side);
+		panel.add(stats, BorderLayout.CENTER);
+		return panel;
+	}
+
+	private static String healthText(Pokemon pokemon) {
+		return "Dzīvības: " + pokemon.getHealth() + "/" + pokemon.getMaxHealth();
+	}
+
 	private static String fight(Pokemon player, Pokemon opponent, String title) {
 		String trainer = Utility.getRandomTrainerName();
 		boolean potion = true;
 		String log = "";
 		int dodgeBonus = 0;
 		JPanel arena = new JPanel(new BorderLayout(0, 12));
-		JLabel rival = Utility.createPokemonLabel("", opponent, JLabel.RIGHT);
-		JLabel active = Utility.createPokemonLabel("", player, JLabel.LEFT);
-		rival.setIconTextGap(20);
-		active.setIconTextGap(20);
-		arena.add(rival, BorderLayout.NORTH);
-		arena.add(active, BorderLayout.SOUTH);
+		JLabel opponentHealth = new JLabel();
+		JLabel playerHealth = new JLabel();
+		arena.add(createFighterPanel(trainer, opponent, opponentHealth, JLabel.RIGHT), BorderLayout.NORTH);
+		arena.add(createFighterPanel("Tu", player, playerHealth, JLabel.LEFT), BorderLayout.SOUTH);
 
 		while (player.isAlive() && opponent.isAlive()) {
 			String attack = "Uzbrukums (" + player.calculateDamage(5 + dodgeBonus) + ")";
@@ -114,8 +138,8 @@ public class Battle {
 			String dodge = "Izvairīties";
 			String[] actions = potion ? new String[] {attack, special, dodge, "Dziedēt", "Pamest cīņu"}
 					: new String[] {attack, special, dodge, "Pamest cīņu"};
-			rival.setText(trainer + "  -  " + opponent.getDescription());
-			active.setText("Tu  -  " + player.getDescription());
+			opponentHealth.setText(healthText(opponent));
+			playerHealth.setText(healthText(player));
 			Object[] status = {arena, log};
 			int choice = Utility.showOptions(title, status, actions);
 			if (choice == JOptionPane.CLOSED_OPTION || choice == actions.length - 1) {
