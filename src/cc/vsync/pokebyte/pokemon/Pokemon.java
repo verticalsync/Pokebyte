@@ -1,6 +1,7 @@
 package cc.vsync.pokebyte.pokemon;
 
 public abstract class Pokemon {
+	public static final int DODGE_CHANCE = 70;
 	private final String name;
 	private String nickname = "";
 	private int maxHealth;
@@ -34,7 +35,7 @@ public abstract class Pokemon {
 	}
 
 	public boolean dodge() {
-		return Math.random() < 0.7;
+		return Math.random() * 100 < DODGE_CHANCE;
 	}
 
 	public void takeDamage(int amount) {

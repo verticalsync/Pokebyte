@@ -14,6 +14,7 @@ import javax.swing.JPanel;
 import cc.vsync.pokebyte.pokemon.Pokemon;
 
 public class Battle {
+	private static final int SPECIAL_ACCURACY = 70;
 	private static Random random = new Random();
 
 	static Pokemon gainLevel(Pokemon pokemon, ArrayList<Pokemon> pokedex) {
@@ -81,7 +82,7 @@ public class Battle {
 
 	private static String useMove(Pokemon attacker, Pokemon target, boolean special, int dodgeBonus) {
 		String move = special ? attacker.getSpecialMove() : "Uzbrukums";
-		if (special && random.nextInt(10) >= 7) {
+		if (special && random.nextInt(100) >= SPECIAL_ACCURACY) {
 			return move + " - Netrāpīja!";
 		}
 		int bonus = special ? attacker.getSpecialBonus(target) : 5;
@@ -140,10 +141,10 @@ public class Battle {
 		arena.add(active, BorderLayout.SOUTH);
 
 		while (player.isAlive() && opponent.isAlive()) {
-			String attack = "Uzbrukums (" + player.calculateDamage(5 + dodgeBonus) + ")";
+			String attack = "Uzbrukums (" + player.calculateDamage(5 + dodgeBonus) + " - 100%)";
 			int damage = player.calculateDamage(player.getSpecialBonus(opponent) + dodgeBonus);
-			String special = player.getSpecialMove() + " (" + damage + ")";
-			String dodge = "Izvairīties";
+			String special = player.getSpecialMove() + " (" + damage + " - " + SPECIAL_ACCURACY + "%)";
+			String dodge = "Izvairīties (" + Pokemon.DODGE_CHANCE + "%)";
 			String[] actions = potion ? new String[] {attack, special, dodge, "Dziedēt", "Pamest cīņu"}
 					: new String[] {attack, special, dodge, "Pamest cīņu"};
 			opponentHealth.setText(healthText(opponent));
