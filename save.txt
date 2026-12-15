@@ -1,5 +1,5 @@
-5
-Raichu,,38,49,228,86
+6
+Raichu,,41,240,240,92
 Charmander,,5,61,61,19
 Squirtle,,1,52,52,9
 Bulbasaur,,5,65,65,18
