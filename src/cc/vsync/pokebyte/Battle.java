@@ -15,15 +15,15 @@ import cc.vsync.pokebyte.pokemon.Pokemon;
 
 public class Battle {
 	private static final int SPECIAL_ACCURACY = 70;
+	private static final int NORMAL_BONUS = 5;
 	private static Random random = new Random();
 
 	static Pokemon gainLevel(Pokemon pokemon, ArrayList<Pokemon> pokedex) {
 		pokemon.levelUp();
 		if (pokemon.canEvolve()) {
-			for (Pokemon species : pokedex) {
-				if (species.getName().equals(pokemon.getEvolution())) {
-					return pokemon.evolve(species);
-				}
+			Pokemon evolution = Pokemon.findByName(pokedex, pokemon.getEvolution());
+			if (evolution != null) {
+				return pokemon.evolve(evolution);
 			}
 		}
 		return pokemon;
@@ -41,7 +41,7 @@ public class Battle {
 			while (opponent.getLevel() < player.getLevel()) {
 				opponent = gainLevel(opponent, pokedex);
 			}
-			String title = tournament ? "Turnīrs   " + round + " / 3" : "Cīņa";
+			String title = tournament ? "Turnīrs   " + round + " / " + rounds : "Cīņa";
 			String lastTurn = fight(player, opponent, title);
 			if (lastTurn == null) {
 				return false;
@@ -71,10 +71,8 @@ public class Battle {
 	}
 
 	private static void recruit(ArrayList<Pokemon> team, Pokemon opponent) {
-		for (Pokemon member : team) {
-			if (member.getName().equals(opponent.getName())) {
-				return;
-			}
+		if (Pokemon.findByName(team, opponent.getName()) != null) {
+			return;
 		}
 		if (Utility.confirm("Komandas papildināšana", "Pievienot " + opponent.getName() + " savai komandai?", opponent)) {
 			opponent.heal();
@@ -94,14 +92,14 @@ public class Battle {
 		} else {
 			FileHelper.playSound("attack");
 		}
-		int bonus = special ? attacker.getSpecialBonus(target) : 5;
+		int bonus = special ? attacker.getSpecialBonus(target) : NORMAL_BONUS;
 		int healthBefore = target.getHealth();
 		attacker.attack(target, bonus + dodgeBonus);
 		int damage = healthBefore - target.getHealth();
 		String message = move + " - Kaitējums: " + damage;
-		if (bonus == 15) {
+		if (bonus == Pokemon.STRONG_BONUS) {
 			message += " - Ļoti efektīvi!";
-		} else if (bonus == 3) {
+		} else if (bonus == Pokemon.WEAK_BONUS) {
 			message += " - Ne pārāk efektīvi";
 		} else if (special) {
 			message += " - Parasta efektivitāte";
@@ -109,7 +107,8 @@ public class Battle {
 		return message;
 	}
 
-	private static JPanel createFighterPanel(String trainer, Pokemon pokemon, JLabel health, int alignment) {
+	private static JPanel createFighterPanel(String trainer, Pokemon pokemon, JLabel health, JLabel message) {
+		int alignment = message.getHorizontalAlignment();
 		JLabel name = new JLabel(pokemon.getDisplayName(), alignment);
 		name.putClientProperty("html.disable", true);
 		name.setFont(name.getFont().deriveFont(Font.BOLD, 16f));
@@ -126,11 +125,24 @@ public class Battle {
 		String side = alignment == JLabel.RIGHT ? BorderLayout.EAST : BorderLayout.WEST;
 		panel.add(Utility.createPokemonLabel("", pokemon, alignment), side);
 		panel.add(stats, BorderLayout.CENTER);
+		panel.add(message, BorderLayout.SOUTH);
 		return panel;
 	}
 
 	private static String healthText(Pokemon pokemon) {
 		return "Dzīvības: " + pokemon.getHealth() + "/" + pokemon.getMaxHealth();
+	}
+
+	private static String[] getActions(Pokemon player, Pokemon opponent, int dodgeBonus, boolean potion) {
+		int normalDamage = player.calculateDamage(NORMAL_BONUS + dodgeBonus);
+		int specialDamage = player.calculateDamage(player.getSpecialBonus(opponent) + dodgeBonus);
+		String attack = "Uzbrukums (" + normalDamage + " - 100%)";
+		String special = player.getSpecialMove() + " (" + specialDamage + " - " + SPECIAL_ACCURACY + "%)";
+		String dodge = "Izvairīties (" + Pokemon.DODGE_CHANCE + "%)";
+		if (potion) {
+			return new String[] {attack, special, dodge, "Dziedēt", "Pamest cīņu"};
+		}
+		return new String[] {attack, special, dodge, "Pamest cīņu"};
 	}
 
 	private static String fight(Pokemon player, Pokemon opponent, String title) {
@@ -142,20 +154,11 @@ public class Battle {
 		JPanel arena = new JPanel(new BorderLayout(0, 12));
 		JLabel opponentHealth = new JLabel();
 		JLabel playerHealth = new JLabel();
-		JPanel rival = createFighterPanel(trainer, opponent, opponentHealth, JLabel.RIGHT);
-		JPanel active = createFighterPanel("Tu", player, playerHealth, JLabel.LEFT);
-		rival.add(opponentMessage, BorderLayout.SOUTH);
-		active.add(playerMessage, BorderLayout.SOUTH);
-		arena.add(rival, BorderLayout.NORTH);
-		arena.add(active, BorderLayout.SOUTH);
+		arena.add(createFighterPanel(trainer, opponent, opponentHealth, opponentMessage), BorderLayout.NORTH);
+		arena.add(createFighterPanel("Tu", player, playerHealth, playerMessage), BorderLayout.SOUTH);
 
 		while (player.isAlive() && opponent.isAlive()) {
-			String attack = "Uzbrukums (" + player.calculateDamage(5 + dodgeBonus) + " - 100%)";
-			int damage = player.calculateDamage(player.getSpecialBonus(opponent) + dodgeBonus);
-			String special = player.getSpecialMove() + " (" + damage + " - " + SPECIAL_ACCURACY + "%)";
-			String dodge = "Izvairīties (" + Pokemon.DODGE_CHANCE + "%)";
-			String[] actions = potion ? new String[] {attack, special, dodge, "Dziedēt", "Pamest cīņu"}
-					: new String[] {attack, special, dodge, "Pamest cīņu"};
+			String[] actions = getActions(player, opponent, dodgeBonus, potion);
 			opponentHealth.setText(healthText(opponent));
 			playerHealth.setText(healthText(player));
 			int choice = Utility.showOptions(title, arena, actions);

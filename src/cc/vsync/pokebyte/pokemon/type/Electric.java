@@ -19,12 +19,6 @@ public class Electric extends Pokemon {
 
 	@Override
 	public int getSpecialBonus(Pokemon target) {
-		if (target instanceof Water) {
-			return 15;
-		}
-		if (target instanceof Grass) {
-			return 3;
-		}
-		return 10;
+		return specialBonus(target instanceof Water, target instanceof Grass);
 	}
 }

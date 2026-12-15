@@ -1,5 +1,5 @@
 7
-Raichu,,49,272,272,108
+Blastoise,,52,314,314,111
 Charmander,,5,61,61,19
 Squirtle,,1,52,52,9
 Bulbasaur,,5,65,65,18
@@ -9,3 +9,4 @@ Charmeleon,,18,128,128,45
 Wartortle,,19,147,147,45
 Charizard,,36,230,230,81
 Venusaur,,37,244,244,82
+Raichu,,50,276,276,110

@@ -24,7 +24,9 @@ import cc.vsync.pokebyte.pokemon.type.Grass;
 import cc.vsync.pokebyte.pokemon.type.Water;
 
 public class FileHelper {
-	private static Path saveFile = Paths.get("save.txt");
+	private static final Path saveFile = Paths.get("save.txt");
+	private static final Path audioFolder = Paths.get("resources", "audio");
+	private static final ArrayList<String> sounds = new ArrayList<>();
 
 	public static List<String> getResourceData(String file) {
 		try {
@@ -74,11 +76,9 @@ public class FileHelper {
 		return new ImageIcon(scaled, pokemon.getName());
 	}
 
-	private static final ArrayList<String> sounds = new ArrayList<>();
-
 	public static void playSpecialSound(Pokemon pokemon) {
 		String type = pokemon.getClass().getSimpleName().toLowerCase(Locale.ROOT);
-		playSound(Files.exists(Paths.get("resources", "audio", type + ".wav")) ? type : "special");
+		playSound(Files.exists(audioFolder.resolve(type + ".wav")) ? type : "special");
 	}
 
 	public static synchronized void playSound(String name) {
@@ -101,7 +101,7 @@ public class FileHelper {
 
 	private static void playNextSound() {
 		while (!sounds.isEmpty()) {
-			Path file = Paths.get("resources", "audio", sounds.get(0) + ".wav");
+			Path file = audioFolder.resolve(sounds.get(0) + ".wav");
 			Clip clip = null;
 			try (AudioInputStream audio = AudioSystem.getAudioInputStream(file.toFile())) {
 				clip = AudioSystem.getClip();
@@ -145,8 +145,11 @@ public class FileHelper {
 
 		try {
 			List<String> lines = Files.readAllLines(saveFile);
+			if (lines.size() < 2) {
+				return -1;
+			}
 			int trophies = Integer.parseInt(lines.get(0));
-			if (trophies < 0 || lines.size() < 2) {
+			if (trophies < 0) {
 				return -1;
 			}
 			ArrayList<Pokemon> savedTeam = new ArrayList<>();
@@ -160,14 +163,15 @@ public class FileHelper {
 			team.clear();
 			team.addAll(savedTeam);
 			return trophies;
-		} catch (IOException | NumberFormatException | IndexOutOfBoundsException e) {
+		} catch (IOException | NumberFormatException e) {
 			return -1;
 		}
 	}
 
 	private static Pokemon loadMember(String line, ArrayList<Pokemon> pokedex) {
 		String[] data = line.split(",", -1);
-		if (data.length < 6) {
+		Pokemon species = Pokemon.findByName(pokedex, data[0]);
+		if (data.length < 6 || species == null) {
 			return null;
 		}
 		
@@ -183,14 +187,9 @@ public class FileHelper {
 		for (int i = 2; i < start; i++) {
 			nickname += "," + data[i];
 		}
-		for (Pokemon species : pokedex) {
-			if (species.getName().equals(data[0])) {
-				Pokemon pokemon = species.createNew();
-				pokemon.setNickname(nickname);
-				pokemon.restoreStats(level, health, maxHealth, attackPower);
-				return pokemon;
-			}
-		}
-		return null;
+		Pokemon pokemon = species.createNew();
+		pokemon.setNickname(nickname);
+		pokemon.restoreStats(level, health, maxHealth, attackPower);
+		return pokemon;
 	}
 }

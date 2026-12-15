@@ -1,7 +1,11 @@
 package cc.vsync.pokebyte.pokemon;
 
+import java.util.List;
+
 public abstract class Pokemon {
 	public static final int DODGE_CHANCE = 70;
+	public static final int STRONG_BONUS = 15;
+	public static final int WEAK_BONUS = 3;
 	private final String name;
 	private String nickname = "";
 	private int maxHealth;
@@ -29,6 +33,22 @@ public abstract class Pokemon {
 	public abstract String getSpecialMove();
 
 	public abstract int getSpecialBonus(Pokemon target);
+
+	protected int specialBonus(boolean strong, boolean weak) {
+		if (strong) {
+			return STRONG_BONUS;
+		}
+		return weak ? WEAK_BONUS : 10;
+	}
+
+	public static Pokemon findByName(List<Pokemon> pokemon, String name) {
+		for (Pokemon member : pokemon) {
+			if (member.name.equals(name)) {
+				return member;
+			}
+		}
+		return null;
+	}
 
 	public void attack(Pokemon target, int moveDamage) {
 		target.takeDamage(calculateDamage(moveDamage));

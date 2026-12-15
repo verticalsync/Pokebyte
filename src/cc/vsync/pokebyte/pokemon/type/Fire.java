@@ -19,12 +19,6 @@ public class Fire extends Pokemon {
 
 	@Override
 	public int getSpecialBonus(Pokemon target) {
-		if (target instanceof Grass) {
-			return 15;
-		}
-		if (target instanceof Water) {
-			return 3;
-		}
-		return 10;
+		return specialBonus(target instanceof Grass, target instanceof Water);
 	}
 }

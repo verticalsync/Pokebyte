@@ -37,16 +37,26 @@ public class Main {
 			}
 			FileHelper.saveGame(team, trophies);
 		}
+		showMenu(team, starters, pokedex, trophies);
+	}
+
+	private static void showMenu(ArrayList<Pokemon> team, ArrayList<Pokemon> starters,
+			ArrayList<Pokemon> pokedex, int trophies) {
 		String[] actions = {"Cīņa", "Turnīrs", "Komanda", "Atdzīvināt komandu", "Jauna spēle", "Iziet"};
 		while (true) {
-			String status = team.get(0).getDescription() + "\nKomandas lielums: " + team.size() + "    Trofejas: " + trophies;
-			int choice = Utility.showOptions("Pokebyte", status, actions, team.get(0));
+			Pokemon active = team.get(0);
+			String status = active.getDescription() + "\nKomandas lielums: " + team.size() + "    Trofejas: " + trophies;
+			int choice = Utility.showOptions("Pokebyte", status, actions, active);
 			switch (choice) {
 			case 0:
 			case 1:
-				if (!team.get(0).isAlive()) {
+				if (!active.isAlive()) {
 					Utility.showError("Vispirms atdzīvini komandu vai izvēlies citu pokemonu.");
-				} else if (Battle.play(team, starters, pokedex, choice == 1) && choice == 1) {
+					continue;
+				}
+				boolean tournament = choice == 1;
+				boolean won = Battle.play(team, starters, pokedex, tournament);
+				if (tournament && won) {
 					trophies++;
 				}
 				break;
@@ -96,7 +106,7 @@ public class Main {
 		}
 		JComboBox<String> choices = new JComboBox<>(options);
 		JLabel preview = Utility.createPokemonLabel("", team.get(0), JLabel.CENTER);
-		choices.addActionListener(_ -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
+		choices.addActionListener(event -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
 		Object[] message = {preview, "Izvēlies pokemonu cīņai", choices};
 		if (Utility.confirm("Tava komanda", message)) {
 			Collections.swap(team, 0, choices.getSelectedIndex());
