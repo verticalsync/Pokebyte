@@ -80,18 +80,21 @@ public class Battle {
 	}
 
 	private static String useMove(Pokemon attacker, Pokemon target, boolean special, int dodgeBonus) {
-		String move = special ? attacker.getSpecialMove() : "parasto uzbrukumu";
-		String message = attacker.getDisplayName() + " izmantoja " + move;
+		String move = special ? attacker.getSpecialMove() : "Uzbrukums";
 		if (special && random.nextInt(10) >= 7) {
-			return message + ", bet netrāpīja.";
+			return move + " - Netrāpīja!";
 		}
 		int bonus = special ? attacker.getSpecialBonus(target) : 5;
+		int healthBefore = target.getHealth();
 		attacker.attack(target, bonus + dodgeBonus);
-		message += ". Nodarītais kaitējums: " + attacker.calculateDamage(bonus + dodgeBonus) + ".";
+		int damage = healthBefore - target.getHealth();
+		String message = move + " - Kaitējums: " + damage;
 		if (bonus == 15) {
-			message += " Ļoti efektīvi!";
+			message += " - Ļoti efektīvi!";
 		} else if (bonus == 3) {
-			message += " Ne pārāk efektīvi.";
+			message += " - Ne pārāk efektīvi";
+		} else if (special) {
+			message += " - Parasta efektivitāte";
 		}
 		return message;
 	}
