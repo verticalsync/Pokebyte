@@ -2,12 +2,14 @@ package cc.vsync.pokebyte;
 
 import java.awt.Image;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Scanner;
 
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
@@ -25,16 +27,23 @@ import cc.vsync.pokebyte.pokemon.type.Water;
 
 public class FileHelper {
 	private static final Path saveFile = Paths.get("save.txt");
-	private static final Path audioFolder = Paths.get("resources", "audio");
 	private static final ArrayList<String> sounds = new ArrayList<>();
 
 	public static List<String> getResourceData(String file) {
-		try {
-			return Files.readAllLines(Paths.get("resources", "data", file));
+		ArrayList<String> lines = new ArrayList<>();
+		URL resource = FileHelper.class.getResource("/data/" + file);
+		if (resource == null) {
+			Utility.showError("Neizdevās atrast failu " + file + ".");
+			return lines;
+		}
+		try (Scanner scanner = new Scanner(resource.openStream(), "UTF-8")) {
+			while (scanner.hasNextLine()) {
+				lines.add(scanner.nextLine());
+			}
 		} catch (IOException e) {
 			Utility.showError("Neizdevās nolasīt failu " + file + ".");
-			return new ArrayList<>();
 		}
+		return lines;
 	}
 
 	public static ArrayList<Pokemon> loadPokemon() {
@@ -71,14 +80,22 @@ public class FileHelper {
 
 	public static ImageIcon getResourceImage(Pokemon pokemon) {
 		String name = pokemon.getName().toLowerCase();
-		ImageIcon image = new ImageIcon("resources/images/" + name + ".png");
+		URL resource = FileHelper.class.getResource("/images/" + name + ".png");
+		if (resource == null) {
+			return null;
+		}
+		ImageIcon image = new ImageIcon(resource);
 		Image scaled = image.getImage().getScaledInstance(128, -1, Image.SCALE_SMOOTH);
 		return new ImageIcon(scaled, pokemon.getName());
 	}
 
+	private static URL getSound(String name) {
+		return FileHelper.class.getResource("/audio/" + name + ".wav");
+	}
+
 	public static void playSpecialSound(Pokemon pokemon) {
-		String type = pokemon.getClass().getSimpleName().toLowerCase(Locale.ROOT);
-		playSound(Files.exists(audioFolder.resolve(type + ".wav")) ? type : "special");
+		String type = pokemon.getClass().getSimpleName().toLowerCase();
+		playSound(getSound(type) != null ? type : "special");
 	}
 
 	public static synchronized void playSound(String name) {
@@ -101,9 +118,13 @@ public class FileHelper {
 
 	private static void playNextSound() {
 		while (!sounds.isEmpty()) {
-			Path file = audioFolder.resolve(sounds.get(0) + ".wav");
+			URL file = getSound(sounds.get(0));
+			if (file == null) {
+				sounds.remove(0);
+				continue;
+			}
 			Clip clip = null;
-			try (AudioInputStream audio = AudioSystem.getAudioInputStream(file.toFile())) {
+			try (AudioInputStream audio = AudioSystem.getAudioInputStream(file)) {
 				clip = AudioSystem.getClip();
 				clip.open(audio);
 				clip.addLineListener(event -> {
