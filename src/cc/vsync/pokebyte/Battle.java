@@ -75,15 +75,15 @@ public class Battle {
 		}
 	}
 
-	private static String useMove(Pokemon attacker, Pokemon target, boolean special) {
+	private static String useMove(Pokemon attacker, Pokemon target, boolean special, int dodgeBonus) {
 		String move = special ? attacker.getSpecialMove() : "parasto uzbrukumu";
 		String message = attacker.getDisplayName() + " izmantoja " + move;
 		if (special && random.nextInt(10) >= 7) {
 			return message + ", bet netrāpīja.";
 		}
 		int bonus = special ? attacker.getSpecialBonus(target) : 5;
-		attacker.attack(target, bonus);
-		message += ". Nodarītais kaitējums: " + attacker.calculateDamage(bonus) + ".";
+		attacker.attack(target, bonus + dodgeBonus);
+		message += ". Nodarītais kaitējums: " + attacker.calculateDamage(bonus + dodgeBonus) + ".";
 		if (bonus == 15) {
 			message += " Ļoti efektīvi!";
 		} else if (bonus == 3) {
@@ -96,11 +96,14 @@ public class Battle {
 		String trainer = Utility.getRandomTrainerName();
 		boolean potion = true;
 		String log = "";
-		String attack = "Uzbrukums (" + player.calculateDamage(5) + ")";
-		String special = player.getSpecialMove() + " (" + player.calculateDamage(player.getSpecialBonus(opponent)) + ")";
+		int dodgeBonus = 0;
 		while (player.isAlive() && opponent.isAlive()) {
-			String[] actions = potion ? new String[] {attack, special, "Dziedēt", "Pamest cīņu"}
-					: new String[] {attack, special, "Pamest cīņu"};
+			String attack = "Uzbrukums (" + player.calculateDamage(5 + dodgeBonus) + ")";
+			int damage = player.calculateDamage(player.getSpecialBonus(opponent) + dodgeBonus);
+			String special = player.getSpecialMove() + " (" + damage + ")";
+			String dodge = "Izvairīties";
+			String[] actions = potion ? new String[] {attack, special, dodge, "Dziedēt", "Pamest cīņu"}
+					: new String[] {attack, special, dodge, "Pamest cīņu"};
 			JLabel rival = Utility.createPokemonLabel(trainer + "  -  " + opponent.getDescription(), opponent, JLabel.RIGHT);
 			JLabel active = Utility.createPokemonLabel("Tu  -  " + player.getDescription(), player, JLabel.LEFT);
 			Object[] status = {rival, active, log};
@@ -109,6 +112,13 @@ public class Battle {
 				return null;
 			}
 			if (choice == 2) {
+				if (player.dodge()) {
+					dodgeBonus = 5;
+					log = "Izdevās izvairīties! Nākamajam uzbrukumam +5.";
+					continue;
+				}
+				log = "Neizdevās izvairīties.";
+			} else if (choice == 3) {
 				if (player.getHealth() == player.getMaxHealth()) {
 					log = "Dzīvība jau ir pilnībā atjaunota.";
 					continue;
@@ -117,10 +127,11 @@ public class Battle {
 				potion = false;
 				log = "Tu atjaunoji pokemona veselību.";
 			} else {
-				log = "Tu: " + useMove(player, opponent, choice == 1);
+				log = "Tu: " + useMove(player, opponent, choice == 1, dodgeBonus);
+				dodgeBonus = 0;
 			}
 			if (opponent.isAlive()) {
-				log += "\n" + trainer + ": " + useMove(opponent, player, random.nextBoolean());
+				log += "\n" + trainer + ": " + useMove(opponent, player, random.nextBoolean(), 0);
 			}
 		}
 		if (!player.isAlive()) {

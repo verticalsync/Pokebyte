@@ -33,6 +33,10 @@ public abstract class Pokemon {
 		target.takeDamage(calculateDamage(moveDamage));
 	}
 
+	public boolean dodge() {
+		return Math.random() < 0.7;
+	}
+
 	public void takeDamage(int amount) {
 		health = Math.max(0, health - amount);
 	}
