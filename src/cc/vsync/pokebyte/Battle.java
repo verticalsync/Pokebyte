@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
 
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 
 import cc.vsync.pokebyte.pokemon.Pokemon;
@@ -53,7 +54,8 @@ public class Battle {
 			} else if (tournament) {
 				result += "You won the tournament!\n";
 			}
-			JOptionPane.showMessageDialog(null, result + player.getDescription());
+			JOptionPane.showMessageDialog(null, result + player.getDescription(), title,
+					JOptionPane.PLAIN_MESSAGE, FileHelper.getResourceImage(player));
 			if (!tournament) {
 				recruit(team, opponent);
 			}
@@ -68,7 +70,7 @@ public class Battle {
 			}
 		}
 		int choice = JOptionPane.showConfirmDialog(null, "Invite " + opponent.getName() + " to your team?",
-				"Recruit", JOptionPane.YES_NO_OPTION);
+				"Recruit", JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE, FileHelper.getResourceImage(opponent));
 		if (choice == JOptionPane.YES_OPTION) {
 			opponent.heal();
 			team.add(opponent);
@@ -84,8 +86,12 @@ public class Battle {
 			String heavy = "Heavy (" + player.calculateDamage(15) + ")";
 			String[] actions = potion ? new String[] {attack, heavy, "Heal", "Leave"}
 					: new String[] {attack, heavy, "Leave"};
-			String status = trainer + "  •  " + opponent.getDescription()
-					+ "\nYou  •  " + player.getDescription() + "\n\n" + log;
+			JLabel rival = new JLabel(trainer + "  •  " + opponent.getDescription(),
+					FileHelper.getResourceImage(opponent), JLabel.RIGHT);
+			rival.setHorizontalTextPosition(JLabel.LEFT);
+			JLabel active = new JLabel("You  •  " + player.getDescription(),
+					FileHelper.getResourceImage(player), JLabel.LEFT);
+			Object[] status = {rival, active, log};
 			int choice = JOptionPane.showOptionDialog(null, status, title, JOptionPane.DEFAULT_OPTION,
 					JOptionPane.PLAIN_MESSAGE, null, actions, null);
 			if (choice == JOptionPane.CLOSED_OPTION || choice == actions.length - 1) {

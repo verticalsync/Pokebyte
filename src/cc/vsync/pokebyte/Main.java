@@ -1,9 +1,13 @@
 package cc.vsync.pokebyte;
 
+import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.Collections;
 
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 
 import cc.vsync.pokebyte.pokemon.Pokemon;
 
@@ -32,7 +36,8 @@ public class Main {
 		while (true) {
 			int choice = JOptionPane.showOptionDialog(null, team.get(0).getDescription()
 					+ "\nTeam size: " + team.size() + "    Trophies: " + trophies,
-					"Pokebyte", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, actions, null);
+					"Pokebyte", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+					FileHelper.getResourceImage(team.get(0)), actions, null);
 			switch (choice) {
 			case 0:
 			case 1:
@@ -62,13 +67,14 @@ public class Main {
 		for (int i = 0; i < team.size(); i++) {
 			options[i] = team.get(i).getDescription();
 		}
-		String choice = (String) JOptionPane.showInputDialog(null, "Choose your active Pokémon",
-				"Your team", JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
-		for (int i = 0; i < options.length; i++) {
-			if (options[i].equals(choice)) {
-				Collections.swap(team, 0, i);
-				return;
-			}
+		JComboBox<String> choices = new JComboBox<>(options);
+		JLabel preview = new JLabel(FileHelper.getResourceImage(team.get(0)), JLabel.CENTER);
+		choices.addActionListener(event -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
+		Object[] message = {preview, "Choose your active Pokémon", choices};
+		int choice = JOptionPane.showConfirmDialog(null, message, "Your team",
+				JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+		if (choice == JOptionPane.OK_OPTION) {
+			Collections.swap(team, 0, choices.getSelectedIndex());
 		}
 	}
 
@@ -89,12 +95,17 @@ public class Main {
 
 	private static Pokemon chooseStarter(ArrayList<Pokemon> starters) {
 		ArrayList<String> options = new ArrayList<>();
+		JPanel portraits = new JPanel(new GridLayout(1, 0, 12, 0));
 		for (Pokemon pokemon : starters) {
 			options.add(pokemon.getName());
+			JLabel portrait = new JLabel(pokemon.getName(), FileHelper.getResourceImage(pokemon), JLabel.CENTER);
+			portrait.setHorizontalTextPosition(JLabel.CENTER);
+			portrait.setVerticalTextPosition(JLabel.BOTTOM);
+			portraits.add(portrait);
 		}
 
-		int choice = JOptionPane.showOptionDialog(null, "Choose your starter", "Pokebyte",
-				JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options.toArray(), null);
+		int choice = JOptionPane.showOptionDialog(null, portraits, "Choose your starter",
+				JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, options.toArray(), null);
 		if (choice == JOptionPane.CLOSED_OPTION) {
 			return null;
 		}
