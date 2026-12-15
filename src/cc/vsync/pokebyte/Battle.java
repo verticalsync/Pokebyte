@@ -1,11 +1,13 @@
 package cc.vsync.pokebyte;
 
+import java.awt.BorderLayout;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
 
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 
 import cc.vsync.pokebyte.pokemon.Pokemon;
 
@@ -97,6 +99,14 @@ public class Battle {
 		boolean potion = true;
 		String log = "";
 		int dodgeBonus = 0;
+		JPanel arena = new JPanel(new BorderLayout(0, 12));
+		JLabel rival = Utility.createPokemonLabel("", opponent, JLabel.RIGHT);
+		JLabel active = Utility.createPokemonLabel("", player, JLabel.LEFT);
+		rival.setIconTextGap(20);
+		active.setIconTextGap(20);
+		arena.add(rival, BorderLayout.NORTH);
+		arena.add(active, BorderLayout.SOUTH);
+
 		while (player.isAlive() && opponent.isAlive()) {
 			String attack = "Uzbrukums (" + player.calculateDamage(5 + dodgeBonus) + ")";
 			int damage = player.calculateDamage(player.getSpecialBonus(opponent) + dodgeBonus);
@@ -104,9 +114,9 @@ public class Battle {
 			String dodge = "Izvairīties";
 			String[] actions = potion ? new String[] {attack, special, dodge, "Dziedēt", "Pamest cīņu"}
 					: new String[] {attack, special, dodge, "Pamest cīņu"};
-			JLabel rival = Utility.createPokemonLabel(trainer + "  -  " + opponent.getDescription(), opponent, JLabel.RIGHT);
-			JLabel active = Utility.createPokemonLabel("Tu  -  " + player.getDescription(), player, JLabel.LEFT);
-			Object[] status = {rival, active, log};
+			rival.setText(trainer + "  -  " + opponent.getDescription());
+			active.setText("Tu  -  " + player.getDescription());
+			Object[] status = {arena, log};
 			int choice = Utility.showOptions(title, status, actions);
 			if (choice == JOptionPane.CLOSED_OPTION || choice == actions.length - 1) {
 				return null;
