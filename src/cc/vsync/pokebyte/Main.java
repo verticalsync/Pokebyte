@@ -106,7 +106,7 @@ public class Main {
 		}
 		JComboBox<String> choices = new JComboBox<>(options);
 		JLabel preview = Utility.createPokemonLabel("", team.get(0), JLabel.CENTER);
-		choices.addActionListener(event -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
+		choices.addActionListener(_ -> preview.setIcon(FileHelper.getResourceImage(team.get(choices.getSelectedIndex()))));
 		Object[] message = {preview, "Izvēlies pokemonu cīņai", choices};
 		if (Utility.confirm("Tava komanda", message)) {
 			Collections.swap(team, 0, choices.getSelectedIndex());
