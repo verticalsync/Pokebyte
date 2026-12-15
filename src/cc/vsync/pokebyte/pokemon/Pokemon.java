@@ -64,6 +64,17 @@ public abstract class Pokemon {
 		return String.format("%s (Lv. %d) | HP %d/%d | Attack %d", getDisplayName(), level, health, maxHealth, attackPower);
 	}
 
+	public String getNickname() {
+		return nickname;
+	}
+
+	public void restoreStats(int level, int health, int maxHealth, int attackPower) {
+		this.level = level;
+		this.health = health;
+		this.maxHealth = maxHealth;
+		this.attackPower = attackPower;
+	}
+
 	public void setNickname(String nickname) {
 		this.nickname = nickname;
 	}

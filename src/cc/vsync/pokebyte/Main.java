@@ -20,19 +20,18 @@ public class Main {
 
 		ArrayList<Pokemon> team = new ArrayList<>();
 		ArrayList<Pokemon> starters = getStarters(pokedex);
-		Pokemon starter = chooseStarter(starters);
-		if (starter == null) {
+		int trophies = FileHelper.loadGame(team, pokedex);
+		if (trophies < 0) {
+			Utility.showError("Could not load save.txt");
 			return;
 		}
-
-		String nickname = JOptionPane.showInputDialog(null,
-				"Give " + starter.getName() + " a nickname (optional):", "Pokebyte", JOptionPane.QUESTION_MESSAGE);
-		if (nickname != null) {
-			starter.setNickname(nickname.trim());
+		if (team.isEmpty()) {
+			if (!startGame(team, starters)) {
+				return;
+			}
+			FileHelper.saveGame(team, trophies);
 		}
-		team.add(starter);
-		String[] actions = {"Battle", "Tournament", "Team", "Heal team", "Exit"};
-		int trophies = 0;
+		String[] actions = {"Battle", "Tournament", "Team", "Heal team", "New Game", "Exit"};
 		while (true) {
 			String status = team.get(0).getDescription() + "\nTeam size: " + team.size() + "    Trophies: " + trophies;
 			int choice = Utility.showOptions("Pokebyte", status, actions, team.get(0));
@@ -54,10 +53,33 @@ public class Main {
 				}
 				Utility.showMessage("Your team is back at full health.");
 				break;
+			case 4:
+				if (!Utility.confirm("New Game", "Replace your team and reset your trophies?")
+						|| !startGame(team, starters)) {
+					continue;
+				}
+				trophies = 0;
+				break;
 			default:
 				return;
 			}
+			FileHelper.saveGame(team, trophies);
 		}
+	}
+
+	private static boolean startGame(ArrayList<Pokemon> team, ArrayList<Pokemon> starters) {
+		Pokemon starter = chooseStarter(starters);
+		if (starter == null) {
+			return false;
+		}
+		String nickname = JOptionPane.showInputDialog(null,
+				"Give " + starter.getName() + " a nickname (optional):", "Pokebyte", JOptionPane.QUESTION_MESSAGE);
+		if (nickname != null) {
+			starter.setNickname(nickname.trim());
+		}
+		team.clear();
+		team.add(starter);
+		return true;
 	}
 
 	private static void chooseActive(ArrayList<Pokemon> team) {
